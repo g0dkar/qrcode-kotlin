@@ -14,13 +14,13 @@ import qrcode.raw.ErrorCorrectionLevel.VERY_HIGH
  * Please consult [Kazuhiko's Online Demo](https://kazuhikoarase.github.io/qrcode-generator/js/demo/) where at the time
  * of writing a handy table showed how many bytes can be encoded given a data type ([QRCodeDataType]) and Error Correction Level.
  *
- * This library automatically tries to fit ~2048 bytes into the QR Code regardless of error correction level. That is
- * the reason and meaning of [maxTypeNum].
+ * Automatic version selection searches all 40 standard QR Code versions and uses the encoded data size and this
+ * correction level to choose the smallest one that fits.
  *
  * Rewritten in Kotlin from the [original (GitHub)](https://github.com/kazuhikoarase/qrcode-generator/blob/master/java/src/main/java/com/d_project/qrcode/ErrorCorrectionLevel.java)
  *
  * @param value Value associated with this error correction level
- * @param maxTypeNum Maximum `type` value which can fit 2048 bytes. Used to automatically calculate the `type` value.
+ * @param maxTypeNum Legacy upper bound retained for compatibility. Automatic version selection uses the full version range.
  *
  * @author Rafael Lins - g0dkar
  * @author Kazuhiko Arase - kazuhikoarase

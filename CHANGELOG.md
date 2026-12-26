@@ -3,8 +3,17 @@
 
 # Change Log
 
-> Mostly notable changes from version to version. Some stuff might go undocumented. If you find something that you think
-> should be documented, please open an [issue](https://github.com/g0dkar/qrcode-kotlin/issues) :)
+> Notable changes are recorded here. Historical entries may omit some changes; all API and behavior changes going forward
+> must be documented. If you think something is missing from the history, please open an [issue](https://github.com/g0dkar/qrcode-kotlin/issues) :)
+
+# 4.5.1 - Upcoming
+
+## 🔧 Fixed
+- QR code generation now checks the selected encoding mode, searches all supported versions for the smallest one that fits, and rejects data that exceeds the maximum capacity.
+- Repeated rendering resets per-draw state, fills the supplied graphics canvas, and correctly tracks recorded drawing actions on iOS and tvOS.
+
+## 🧪 Tests
+- Added regression coverage for version selection, capacity limits, repeated rendering, supplied canvases, and platform graphics reset behavior.
 
 # 4.5.0 - Latest
 

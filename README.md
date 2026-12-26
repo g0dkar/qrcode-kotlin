@@ -13,6 +13,11 @@ straightforward and customizable way to create QRCodes**, especially in the back
 It is with this mission in mind that we keep doing our best to learn how developers use this library and their goals so
 that we can provide a better library/API for them. Please, feel free to share if and how you're using this project ^^
 
+> :warning: AI assists with **testing** this project, not with its development. Development is still human, AI is a tool. Nothing more! :warning:
+>
+> I've been working in Software Development for 20+ years, and currently I use AI pretty much for testing code I've written myself.
+> I don’t trust AI enough to allow it to develop code for me.
+
 * **Pure Kotlin:** Rewritten on pure Kotlin from a reference implementation of the QRCode spec
   by [Kazuhiko Arase](https://github.com/kazuhikoarase/qrcode-generator)
 * **Lightweight:** No dependencies, `~115KB` and it does what it says on the tin.

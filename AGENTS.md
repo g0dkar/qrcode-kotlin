@@ -1,0 +1,26 @@
+# Project guidance
+
+This project is a Kotlin Multiplatform library for generating QR codes as images. Keep its memory footprint and production dependency count small; prefer shared implementations and test-only dependencies where practical.
+
+## Required for every code change
+
+- Every new code path and behavior change **must have automated tests**. Add or update tests in the same change; do not treat successful compilation or a JVM-only test run as a substitute for tests.
+- New production code **must be multiplatform compatible**. Put portable logic in `commonMain`, use platform source sets only for genuinely platform-specific APIs, and do not introduce platform-only APIs or dependencies into common code.
+- Prefer tests in `commonTest` so the same behavior is exercised on every supported target. Add platform-specific tests in the matching test source set when an implementation cannot be tested from common code. Ensure platform-specific production changes are tested on their platform when a suitable host is available, and report any unavailable coverage rather than implying it passed.
+- Keep production dependencies minimal. A dependency needed only by tests must remain test-scoped.
+- All API or behavior changes **must be documented in `CHANGELOG.md`** in the same change.
+
+## Cross-platform QR output must be deterministic
+
+For equivalent input and QR settings, output must match across supported platforms:
+
+- Compare QR-symbol byte data and module patterns with **exact byte-for-byte equality**. In Kotlin tests, compare byte-array contents (for example, `contentEquals` or an equivalent matcher), not array identity. Fix or specify settings such as data mode, error correction, version, and mask when a test needs an unambiguous vector.
+- For images rendered at the same dimensions and with the same colors, background, margin, and styling, compare the decoded raster pixels exactly. Disable anti-aliasing, smoothing, and interpolation in test rendering; use integer-aligned module sizes so platform rasterizers do not introduce edge differences. QR modules must occupy the same pixels on JVM, Android, iOS, and other supported targets.
+- Do not require encoded image-container bytes (such as PNG files) to be identical across platforms: metadata or compression can differ. Decode them and compare dimensions and pixel values instead. Do not use visual inspection or successful decoding alone as proof of output parity.
+- Include parity coverage for representative payloads (including Unicode), mode and error-correction choices, version/capacity boundaries, and image dimensions/colors where applicable. When testing a platform-specific backend, exercise that backend rather than only testing shared code.
+
+## Validation notes
+
+- Run the narrowest relevant tests first, then the broader applicable suite. Compile and test each affected target where the local host and toolchain support it.
+- Browser JS and Wasm tests may not currently be enabled in the build, and Apple targets require macOS. These limitations do not waive the testing requirement: add the tests, use available validation, and clearly state what could not be executed.
+- Use Temurin JVM distributions when selecting a JVM through SDKMAN. Avoid changing project or wrapper configuration solely to work around a local test-runtime limitation.

@@ -94,7 +94,8 @@ class QRCodeProcessor @JvmOverloads constructor(
          * Infer what is the least amount of the [QRCode.informationDensity] parameter to fit the specified [data]
          * at the given [errorCorrectionLevel].
          *
-         * If it cannot determine the value, the maximum value for it will be returned: `40`.
+         * Searches all standard QR Code versions and returns the smallest one that can hold the data.
+         * Throws [InsufficientInformationDensityException] if the data does not fit in version 40.
          *
          * @see QRCode.informationDensity
          * @see MAXIMUM_INFO_DENSITY
@@ -111,15 +112,38 @@ class QRCodeProcessor @JvmOverloads constructor(
                 UPPER_ALPHA_NUM -> QRAlphaNum(data)
                 DEFAULT -> QR8BitByte(data)
             }
-            val dataLength = qrCodeData.length()
+            val dataLengthInBits = qrCodeData.encodedLengthInBits()
 
-            for (typeNum in 1 until errorCorrectionLevel.maxTypeNum) {
-                if (dataLength <= QRUtil.getMaxLength(typeNum, dataType, errorCorrectionLevel)) {
+            for (typeNum in 1..MAXIMUM_INFO_DENSITY) {
+                val countBits = qrCodeData.getLengthInBits(typeNum)
+                val requiredBits = 4L + countBits + dataLengthInBits
+                val availableBits = RSBlock.getRSBlocks(typeNum, errorCorrectionLevel)
+                    .sumOf { it.dataCount.toLong() } * 8L
+
+                if (qrCodeData.length().toLong() < (1L shl countBits) && requiredBits <= availableBits) {
                     return typeNum
                 }
             }
 
-            return MAXIMUM_INFO_DENSITY
+            throw InsufficientInformationDensityException(
+                "Data does not fit in a QR Code at error correction level $errorCorrectionLevel " +
+                    "(maximum version: $MAXIMUM_INFO_DENSITY)."
+            )
+        }
+
+        private fun QRData.encodedLengthInBits(): Long {
+            val length = length().toLong()
+
+            return when (dataType) {
+                NUMBERS -> (length / 3L) * 10L + when (length % 3L) {
+                    1L -> 4L
+                    2L -> 7L
+                    else -> 0L
+                }
+
+                UPPER_ALPHA_NUM -> (length / 2L) * 11L + if (length % 2L == 0L) 0L else 6L
+                DEFAULT -> length * 8L
+            }
         }
     }
 
@@ -244,6 +268,13 @@ class QRCodeProcessor @JvmOverloads constructor(
     ): QRCodeGraphics {
         rawData.forEach { rowData ->
             rowData.forEach { cell ->
+                cell.rendered = false
+                cell.parent?.rendered = false
+            }
+        }
+
+        rawData.forEach { rowData ->
+            rowData.forEach { cell ->
                 if (!cell.rendered) {
                     renderer(cell.absoluteX(cellSize), cell.absoluteY(cellSize), cell, qrCodeGraphics)
                     cell.rendered = true
@@ -273,7 +304,7 @@ class QRCodeProcessor @JvmOverloads constructor(
      */
     @JvmOverloads
     fun encode(
-        type: Int = infoDensityForDataAndECL(data, errorCorrectionLevel),
+        type: Int = infoDensityForDataAndECL(data, errorCorrectionLevel, dataType),
         maskPattern: MaskPattern = MaskPattern.PATTERN000,
     ): QRCodeRawData {
         val moduleCount = type * 4 + 17
@@ -306,9 +337,16 @@ class QRCodeProcessor @JvmOverloads constructor(
     private fun createData(type: Int): IntArray {
         val rsBlocks = RSBlock.getRSBlocks(type, errorCorrectionLevel)
         val buffer = BitBuffer()
+        val countBits = qrCodeData.getLengthInBits(type)
+
+        if (qrCodeData.length().toLong() >= (1L shl countBits)) {
+            throw InsufficientInformationDensityException(
+                "Data length ${qrCodeData.length()} exceeds the character count field for information density $type."
+            )
+        }
 
         buffer.put(qrCodeData.dataType.value, 4)
-        buffer.put(qrCodeData.length(), qrCodeData.getLengthInBits(type))
+        buffer.put(qrCodeData.length(), countBits)
         qrCodeData.write(buffer)
 
         val totalDataCount = rsBlocks.sumOf { it.dataCount } * 8

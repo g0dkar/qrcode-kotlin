@@ -41,6 +41,11 @@ actual open class QRCodeGraphics actual constructor(
 
     private val renderActions = mutableListOf<(UIGraphicsImageRendererContext) -> Unit>()
 
+    private fun addRenderAction(action: (UIGraphicsImageRendererContext) -> Unit) {
+        renderActions.add(action)
+        changed = true
+    }
+
     private fun colorOf(color: Int): UIColor {
         /**
          * When creating a UIColor instance, RGBA color components are expected in the range 0.0 to 1.0.
@@ -120,7 +125,7 @@ actual open class QRCodeGraphics actual constructor(
 
     /** Draw the edges of a rectangle starting at point `(x,y)` and having `width` by `height`. */
     actual open fun drawRect(x: Int, y: Int, width: Int, height: Int, color: Int, thickness: Double) {
-        renderActions.add {
+        addRenderAction {
             colorOf(color).setStroke()
             val rect = CGRectMake(x.toDouble(), y.toDouble(), width.toDouble(), height.toDouble())
             CGContextSetLineWidth(it.CGContext, thickness)
@@ -130,7 +135,7 @@ actual open class QRCodeGraphics actual constructor(
 
     /** Fills the rectangle starting at point `(x,y)` and having `width` by `height`. */
     actual open fun fillRect(x: Int, y: Int, width: Int, height: Int, color: Int) {
-        renderActions.add {
+        addRenderAction {
             colorOf(color).setFill()
             val rect = CGRectMake(x.toDouble(), y.toDouble(), width.toDouble(), height.toDouble())
             it.fillRect(rect)
@@ -172,7 +177,7 @@ actual open class QRCodeGraphics actual constructor(
         color: Int,
         thickness: Double,
     ) {
-        renderActions.add {
+        addRenderAction {
             colorOf(color).setFill()
 
             val area = CGRectMake(x.toDouble(), y.toDouble(), width.toDouble(), height.toDouble())
@@ -204,7 +209,7 @@ actual open class QRCodeGraphics actual constructor(
      *
      */
     actual open fun fillRoundRect(x: Int, y: Int, width: Int, height: Int, borderRadius: Int, color: Int) {
-        renderActions.add {
+        addRenderAction {
             colorOf(color).setStroke()
 
             val area = CGRectMake(x.toDouble(), y.toDouble(), width.toDouble(), height.toDouble())
@@ -218,7 +223,7 @@ actual open class QRCodeGraphics actual constructor(
      * Draw the edges of an ellipsis (aka "a circle") which occupies the area `(x,y,width,height)`
      */
     actual fun drawEllipse(x: Int, y: Int, width: Int, height: Int, color: Int, thickness: Double) {
-        renderActions.add {
+        addRenderAction {
             colorOf(color).setStroke()
             val area = CGRectMake(x.toDouble(), y.toDouble(), width.toDouble(), height.toDouble())
             CGContextStrokeEllipseInRect(it.CGContext, area)
@@ -230,7 +235,7 @@ actual open class QRCodeGraphics actual constructor(
      *
      */
     actual fun fillEllipse(x: Int, y: Int, width: Int, height: Int, color: Int) {
-        renderActions.add {
+        addRenderAction {
             colorOf(color).setFill()
             val area = CGRectMake(x.toDouble(), y.toDouble(), width.toDouble(), height.toDouble())
             CGContextFillEllipseInRect(it.CGContext, area)
@@ -242,7 +247,7 @@ actual open class QRCodeGraphics actual constructor(
      */
     actual fun drawImage(rawData: ByteArray?, x: Int, y: Int) {
         if (rawData != null && rawData.isNotEmpty()) {
-            renderActions.add {
+            addRenderAction {
                 rawData.usePinned {
                     val imgData = NSMutableData()
                     imgData.appendBytes(it.addressOf(0), rawData.size.toULong())

@@ -239,7 +239,7 @@ class QRCode @JvmOverloads constructor(
         shapeFn.beforeRender(this, qrCodeGraphics)
 
         // Fill the whole area with the Background Color.
-        graphics.fill(colorFn.bg(0, 0, this, graphics))
+        qrCodeGraphics.fill(colorFn.bg(0, 0, this, qrCodeGraphics))
 
         doBefore(qrCodeGraphics, xOffset, yOffset)
         return draw(xOffset, yOffset, rawData, qrCodeGraphics)
