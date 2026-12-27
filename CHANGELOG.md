@@ -15,6 +15,11 @@
 ## 🧪 Tests
 - Added regression coverage for version selection, capacity limits, repeated rendering, supplied canvases, and platform graphics reset behavior.
 
+## 👀 Internal
+- The root `test` task now includes JVM tests and runs them with Java 17, as required by the configured Kotest engine.
+- The CI build runs with one worker and a larger heap for Android R8 and Dex tasks; the Wasm target remains disabled without unused source-set dependencies.
+- Aligned the build-tool Commons Compress version for the Spring Boot example's archive task.
+
 # 4.5.0 - Latest
 
 ## ✨ New

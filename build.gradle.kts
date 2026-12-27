@@ -3,14 +3,20 @@
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
 import org.gradle.api.tasks.testing.logging.TestLogEvent.FAILED
 import org.gradle.api.tasks.testing.logging.TestLogEvent.PASSED
+import org.gradle.jvm.toolchain.JavaToolchainService
 import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig.Mode.PRODUCTION
 import java.time.LocalDateTime
 
 buildscript {
+    repositories {
+        mavenCentral()
+    }
+
     dependencies {
         classpath(libs.kotlin.gradle.plugin)
+        classpath("org.apache.commons:commons-compress:1.25.0")
     }
 }
 
@@ -79,21 +85,21 @@ kotlin {
         }
     }
 
-    wasmJs {
-        browser {
-            commonWebpackConfig {
-                mode = PRODUCTION
-                sourceMaps = true
-            }
-
-            testTask {
-                enabled = false
-            }
-
-            binaries.library()
-            generateTypeScriptDefinitions()
-        }
-    }
+//    wasmJs {
+//        browser {
+//            commonWebpackConfig {
+//                mode = PRODUCTION
+//                sourceMaps = true
+//            }
+//
+//            testTask {
+//                enabled = false
+//            }
+//
+//            binaries.library()
+//            generateTypeScriptDefinitions()
+//        }
+//    }
 
     // This is in place just because my main development machine is NOT a macOS :)
     // iOS Family of targets... since you can't just "ios()" anymore.
@@ -137,11 +143,6 @@ kotlin {
             }
         }
 
-        wasmJsMain {
-            dependencies {
-                implementation(libs.kotlinx.browser)
-            }
-        }
     }
 }
 
@@ -165,6 +166,12 @@ android {
  */
 tasks {
     named<Test>("jvmTest") {
+        javaLauncher.set(
+            project.extensions.getByType<JavaToolchainService>().launcherFor {
+                languageVersion.set(JavaLanguageVersion.of(17))
+            }
+        )
+
         useJUnitPlatform()
 
         filter {
@@ -177,6 +184,10 @@ tasks {
             events = setOf(FAILED, PASSED)
             exceptionFormat = FULL
         }
+    }
+
+    matching { it.name == "test" }.configureEach {
+        dependsOn("jvmTest")
     }
 }
 

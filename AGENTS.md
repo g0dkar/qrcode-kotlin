@@ -2,9 +2,15 @@
 
 This project is a Kotlin Multiplatform library for generating QR codes as images. Keep its memory footprint and production dependency count small; prefer shared implementations and test-only dependencies where practical.
 
+## Clarify before implementing
+
+- The user welcomes questions. If requirements, expected behavior, or implementation details are unclear, ask the user and resolve the doubts before implementing anything; do not guess.
+
 ## Required for every code change
 
-- Every new code path and behavior change **must have automated tests**. Add or update tests in the same change; do not treat successful compilation or a JVM-only test run as a substitute for tests.
+- All new code and behavior changes **must have automated tests**. Add or update tests in the same change; do not treat successful compilation or a JVM-only test run as a substitute for tests.
+- Prefer test-driven development: write or update tests first, verify that they fail for the expected reason where practical, then implement the change and verify that the tests pass.
+- Test expected behavior and observable results, including relevant edge cases, rather than merely exercising code paths or asserting implementation details.
 - New production code **must be multiplatform compatible**. Put portable logic in `commonMain`, use platform source sets only for genuinely platform-specific APIs, and do not introduce platform-only APIs or dependencies into common code.
 - Prefer tests in `commonTest` so the same behavior is exercised on every supported target. Add platform-specific tests in the matching test source set when an implementation cannot be tested from common code. Ensure platform-specific production changes are tested on their platform when a suitable host is available, and report any unavailable coverage rather than implying it passed.
 - Keep production dependencies minimal. A dependency needed only by tests must remain test-scoped.
