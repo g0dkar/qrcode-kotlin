@@ -13,6 +13,8 @@ straightforward and customizable way to create QRCodes**, especially in the back
 It is with this mission in mind that we keep doing our best to learn how developers use this library and their goals so
 that we can provide a better library/API for them. Please, feel free to share if and how you're using this project ^^
 
+🤝 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request.
+
 > :warning: AI assists with **testing** this project, not with its development. Development is still human, AI is a tool. Nothing more! :warning:
 >
 > I've been working in Software Development for 20+ years, and currently I use AI pretty much for testing code I've written myself.

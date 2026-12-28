@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/github/license/g0dkar/qrcode-kotlin)](LICENSE)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.g0dkar/qrcode-kotlin.svg?label=Maven%20Central)](https://search.maven.org/search?q=g:%22io.github.g0dkar%22%20AND%20a:%22qrcode-kotlin%22)
 
-:uk: [_**Also available in English**_](README.pt-br.md) :uk:
+:uk: [_**Also available in English**_](README.md) :uk:
 
 ![QRCode Kotlin Logo](examples/kotlin/project-banner.png)
 
@@ -13,6 +13,9 @@ personalizável, simples e direta de se criar QRCodes**, especialmente no backen
 É com esta missão em mente que continuamos a fazer o nosso melhor para aprender como pessoas desenvolvedoras utilizam
 essa biblioteca nos seus projetos e quais os seus objetivos, para podermos prover uma ferramenta/API melhor para todos.
 Por favor, sinta-se livre para compartilhar se e como você utiliza este projeto ^^
+
+🤝 Contribuições são bem-vindas! Antes de abrir uma _issue_ ou um _pull request_, por favor leia
+o [CONTRIBUTING.md](CONTRIBUTING.md).
 
 * **Puro Kotlin:** Reescrita em puro Kotlin de uma implementação de referência da spec QRCode
   por [Kazuhiko Arase](https://github.com/kazuhikoarase/qrcode-generator)

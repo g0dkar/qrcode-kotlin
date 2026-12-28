@@ -25,6 +25,17 @@ For equivalent input and QR settings, output must match across supported platfor
 - Do not require encoded image-container bytes (such as PNG files) to be identical across platforms: metadata or compression can differ. Decode them and compare dimensions and pixel values instead. Do not use visual inspection or successful decoding alone as proof of output parity.
 - Include parity coverage for representative payloads (including Unicode), mode and error-correction choices, version/capacity boundaries, and image dimensions/colors where applicable. When testing a platform-specific backend, exercise that backend rather than only testing shared code.
 
+## ZXing / ISO 18004 is the reference for correctness
+
+For rendering and encoding correctness, treat ZXing and the ISO 18004 specification as the reference: when this
+library's output diverges from ZXing's, the library is likely wrong, not ZXing. This library aims to be a QR-code
+replacement for ZXing.
+
+- Styling (colors, shapes, corner styles, anti-aliasing for aesthetics) may differ from ZXing's output.
+- The module matrix, encoded byte data, and scanner-decodability must not. Minor visual differences (for example,
+  anti-aliasing artifacts in rendered images) are acceptable as long as decoders recover the exact payload; differences
+  in the underlying symbol data are bugs and should be fixed to match ZXing/spec behavior, with tests.
+
 ## Validation notes
 
 - Run the narrowest relevant tests first, then the broader applicable suite. Compile and test each affected target where the local host and toolchain support it.

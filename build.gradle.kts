@@ -3,7 +3,6 @@
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
 import org.gradle.api.tasks.testing.logging.TestLogEvent.FAILED
 import org.gradle.api.tasks.testing.logging.TestLogEvent.PASSED
-import org.gradle.jvm.toolchain.JavaToolchainService
 import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig.Mode.PRODUCTION
@@ -134,6 +133,9 @@ kotlin {
         jvmTest {
             dependencies {
                 implementation(libs.kotest.runner.junit5)
+                // Used by tests only: decodes rendered QR Codes to verify the encoder output
+                // against an independent, industry-standard implementation.
+                implementation(libs.zxing.javase)
             }
         }
 
@@ -173,6 +175,9 @@ tasks {
         )
 
         useJUnitPlatform()
+
+        // AWT-based rendering tests must not require a display server (CI/headless hosts).
+        systemProperty("java.awt.headless", "true")
 
         filter {
             isFailOnNoMatchingTests = false
